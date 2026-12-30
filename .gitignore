@@ -26,3 +26,5 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+srv/seed.py
