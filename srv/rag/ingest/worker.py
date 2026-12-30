@@ -33,11 +33,11 @@ class Indexer:
             await self.qdrant.create_collection(name, vectors_config=models.VectorParams(
                 size=self.settings.embedding_size, distance=models.Distance.COSINE))
             
-            for field, schema in products.INDEXES.items():
-                await self.qdrant.create_payload_index(name, field, field_schema=schema)
-            
             await db.execute(delete(ProductIndexState).where(ProductIndexState.collection == name))
-        
+            
+        for field, schema in products.INDEXES.items():
+            await self.qdrant.create_payload_index(name, field, field_schema=schema)
+
         aliases = (await self.qdrant.get_aliases()).aliases
         
         if not any(a.alias_name == alias for a in aliases):
@@ -59,14 +59,14 @@ class Indexer:
         if not documents:
             return
 
-        is_product = dict((await db.execute(
+        known = dict((await db.execute(
             select(ProductIndexState.product_id, ProductIndexState.content_hash)
             .where(ProductIndexState.collection == name, ProductIndexState.product_id.in_(product_ids)))).all())
 
         changed = []
         for doc in documents:
             digest = fingerprint(self.embedder.model, doc.text)
-            if is_product.get(doc.id) == digest:
+            if known.get(doc.id) == digest:
                 await self.qdrant.set_payload(name, payload=doc.payload, points=[str(doc.id)])
             else:
                 changed.append((doc.id, doc.text, digest, doc.payload))
@@ -93,13 +93,13 @@ class Indexer:
             .with_for_update(skip_locked=True))).all()
         if not events:
             return 0
-        before_product: dict = {}
+        by_product: dict = {}
         for event in events:
-            before_product.setdefault(event.product_id, []).append(event.id)
+            by_product.setdefault(event.product_id, []).append(event.id)
 
         try:
             async with db.begin_nested():
-                await self.sync(db, list(before_product))
+                await self.sync(db, list(by_product))
             failed = {}
         except Exception as error:
             if is_outage(error):
@@ -107,7 +107,7 @@ class Indexer:
             log.warning("Batch failed! Retry with one product at a time: %r", error)
             
             failed = {}
-            for product_id in before_product:
+            for product_id in by_product:
                 try:
                     async with db.begin_nested():
                         await self.sync(db, [product_id])
@@ -117,7 +117,7 @@ class Indexer:
                     log.error("product %s failed: %r", product_id, one)
                     failed[product_id] = repr(one)[:500]
 
-        for product_id, ids in before_product.items():
+        for product_id, ids in by_product.items():
             if product_id in failed:
                 values = {"attempts": Outbox.attempts + 1, "last_error": failed[product_id]}
             else:
@@ -167,7 +167,6 @@ async def main(once: bool) -> None:
         await embedder.close()
         await qdrant.close()
         await engine.dispose()
-
 
 if __name__ == "__main__":
     asyncio.run(main("--once" in sys.argv))
