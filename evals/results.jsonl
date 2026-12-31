@@ -1,0 +1,2 @@
+{"when": "2026-12-31T08:39:30+00:00", "label": "vector baseline", "model": "embeddinggemma-2:270m", "queries": 20, "products": 459, "seed": 42, "ndcg@10": 0.7966, "recall_exact@10": 0.8004, "unjudged@10": 0.055, "p50_ms": 46}
+{"when": "2026-12-31T11:02:24+00:00", "label": "vector baseline", "model": "embeddinggemma-2:270m", "split": "dev", "queries": 200, "products": 3977, "seed": 42, "ndcg@10": 0.7515, "recall_exact@10": 0.7251, "recall_exact@50": 0.9321, "precision@5": 0.574, "mrr@10": 0.8088, "unjudged@10": 0.1495, "p50_ms": 35, "p95_ms": 56}
