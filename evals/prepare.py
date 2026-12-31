@@ -17,8 +17,8 @@ def main() -> None:
     columns = ["product_id", "product_title", "product_description", "product_bullet_point", "product_brand", "product_color"]
     products = products[columns].drop_duplicates("product_id").fillna("")
 
-    SAMPLE.mkdir(parents=True, exist_ok=True)
-    examples[["query_id", "query", "product_id", "esci_label"]].to_parquet(SAMPLE / "judgements.parquet", index=False)
+    SAMPLE.mkdir(parents = True, exist_ok = True)
+    examples[["query_id", "query", "product_id", "esci_label"]].to_parquet(SAMPLE / "judgements.parquet", index = False)
     products.to_parquet(SAMPLE / "products.parquet", index=False)
 
     print(f"queries:    {examples.query_id.nunique()}")
@@ -26,7 +26,7 @@ def main() -> None:
     print(f"judgements: {len(examples)}")
     print(examples.esci_label.value_counts().to_string())
 
-    query = examples[examples.query_id == examples.query_id.iloc[0]].merge(products, on="product_id")
+    query = examples[examples.query_id == examples.query_id.iloc[0]].merge(products, on = "product_id")
     print(f"\nexample query: {query['query'].iloc[0]!r}")
 
     for row in query.sort_values("esci_label").head(5).itertuples():
