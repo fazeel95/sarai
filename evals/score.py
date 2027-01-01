@@ -12,7 +12,7 @@ from evals.prepare import SAMPLE
 from srv.clients.embeddings import Embedder
 from srv.clients.qdrant import qdrant_client
 from srv.config import get_settings
-from evals.rerank import load_model, load_texts, rerank
+from evals.rerank import load_model, load_texts, rerank, merge
 
 RESULTS = Path("evals/results.jsonl")
 GAIN = {"E": 1.0, "S": 0.1, "C": 0.01, "I": 0.0}
@@ -121,7 +121,8 @@ async def evaluate(qdrant, embedder: Embedder, judgements: pd.DataFrame, model, 
             ranked_ids.append(pt.payload["product_id"])
 
         if model:
-            ranked_ids = rerank(model, query, ranked_ids, texts)
+            reranked_ids = rerank(model, query, ranked_ids, texts)
+            ranked_ids = merge(ranked_ids, reranked_ids)
 
         ms = (time.perf_counter() - started) * 1000
 

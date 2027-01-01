@@ -12,9 +12,12 @@ def load_model() -> TextCrossEncoder:
 # Load text of each product
 def load_texts() -> dict[str, str]:
     texts = {}
+
     products = pd.read_parquet(SAMPLE / "products.parquet")
     for row in products.itertuples():
-        texts[row.product_id] = document(row)
+        text = document(row)
+        text.replace("title: ", "", 1).replace(" | text: ", ", ", 1)
+        texts[row.product_id] = text
 
     return texts
 
@@ -37,3 +40,13 @@ def rerank(model: TextCrossEncoder, query: str, ids: list[str], texts: dict[str,
         best_ids.append(pid)
 
     return best_ids
+
+# Merge two ranked lists
+def merge(first: list[str], second: list[str]) -> list[str]:
+    scores = {}
+    for ids in (first, second):
+        for position, pid in enumerate(ids, start=1):
+            points = 1 / (60 + position)
+            scores[pid] = scores.get(pid, 0) + points
+            
+    return sorted(scores, key=scores.get, reverse=True)
