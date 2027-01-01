@@ -4,7 +4,7 @@ import pandas as pd
 
 DATA = Path("evals/data/esci")
 SAMPLE = Path("evals/data/sample")
-QUERIES = 100 # Test queries
+QUERIES = 500 # Test queries
 SEED = 42  
 
 
