@@ -18,6 +18,7 @@ def document(row) -> str:
     brand = f"Brand: {row.product_brand}." if row.product_brand else ""
     colour = f"Colour: {row.product_color}." if row.product_color else ""
     body = " ".join(p for p in (row.product_description, row.product_bullet_point, brand, colour) if p)
+    
     return f"title: {clean_text(row.product_title) or 'none'} | text: {clean_text(body) or 'none'}"
 
 # Transform to UUID for qdrant
