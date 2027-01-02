@@ -37,13 +37,13 @@ async def search(db: AsyncSession, qdrant, embedder: Embedder, settings: Setting
         if offer:
             results.append(SearchResult(product_id, offer.offer_id, point.payload["title"], offer.seller, offer.amount_minor, offer.delivery_days, point.score))
 
-        if reranker and results:
-            texts = []
-            texts_by_id = {uuid.UUID(str(p.id)): p.payload["text"] for p in _get.points}
-            for result in results:
-                texts.append(texts_by_id[result.product_id])
-            order = await asyncio.to_thread(rerank, reranker, query, texts)
-            results = [results[i] for i in order]
+    if reranker and results:
+        texts = []
+        texts_by_id = {uuid.UUID(str(p.id)): p.payload["text"] for p in _get.points}
+        for result in results:
+            texts.append(texts_by_id[result.product_id])
+        order = await asyncio.to_thread(rerank, reranker, query, texts)
+        results = [results[i] for i in order]    
 
     return results[:top]
 
