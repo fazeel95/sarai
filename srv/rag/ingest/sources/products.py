@@ -77,8 +77,8 @@ async def load(db: AsyncSession, product_ids: list) -> list[Document]:
                 f"{', '.join(product.highlights)}")
         documents.append(Document(
             id=product.id,
-            text=f"title: {clean_text(product.title)} | text: {clean_text(body)}",
-            payload={"title": product.title, "brand": brand, "category": category,
+            text=f"title: {clean_text(product.title)}, text: {clean_text(body)}",
+            payload={"title": product.title, "text": f"{clean_text(product.title)}. {clean_text(body)}", "brand": brand, "category": category,
                      "rating": None if product.rating_average is None else float(product.rating_average),
                      "currency": "USD", **offers.get(product.id, _summary([]))}))
     return documents

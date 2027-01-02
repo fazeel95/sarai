@@ -6,6 +6,7 @@ from srv.api.buy import search
 from srv.clients.embeddings import Embedder
 from srv.clients.qdrant import qdrant_client
 from srv.config import get_settings
+from srv.rag.retrieval.rerank import load_reranker
 
 
 @asynccontextmanager
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
     app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
     app.state.qdrant = qdrant_client(settings)
     app.state.embedder = Embedder(settings)
+    app.state.reranker = load_reranker()
     yield
     await app.state.embedder.close()
     await app.state.qdrant.close()

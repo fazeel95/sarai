@@ -15,7 +15,7 @@ router = APIRouter(tags=["buy"])
 async def search_products(body: SearchRequest, request: Request, db: AsyncSession = Depends(get_db)):
     state = request.app.state
     try:
-        results = await search(db, state.qdrant, state.embedder, state.settings, body.query, body, top = body.top)
+        results = await search(db, state.qdrant, state.embedder, state.settings, body.query, body, top = body.top, reranker = state.reranker)
     except Exception as error:
         if not is_outage(error):
             raise
